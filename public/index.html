@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>自分専用の秘書アプリ</title>
+  <style>
+    :root {
+      --bg: #eef1f8;
+      --bg-grad-1: #e9edf9;
+      --bg-grad-2: #f3f0fb;
+      --card: #ffffff;
+      --border: #e6e9f2;
+      --text: #1e2435;
+      --muted: #8a90a2;
+      --primary: #5b5ef0;
+      --primary-soft: #ececfe;
+      --accent: #7c4dff;
+      --danger: #f05b6e;
+      --danger-soft: #fdecef;
+      --success: #16b884;
+      --success-soft: #e7f8f1;
+      --warn-bg: #fff3dc;
+      --warn-fg: #b26b00;
+      --radius: 18px;
+      --radius-sm: 12px;
+      --shadow: 0 10px 30px -12px rgba(40, 45, 90, 0.18);
+      --shadow-sm: 0 2px 8px -2px rgba(40, 45, 90, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { height: 100%; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN",
+        "Noto Sans JP", "Segoe UI", sans-serif;
+      color: var(--text);
+      line-height: 1.65;
+      background:
+        radial-gradient(1200px 600px at 10% -10%, var(--bg-grad-2), transparent 60%),
+        radial-gradient(1000px 500px at 110% 0%, var(--bg-grad-1), transparent 55%),
+        var(--bg);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container { max-width: 980px; margin: 0 auto; padding: 40px 20px 80px; }
+
+    /* ---- ヘッダー ---- */
+    header.app-head { margin-bottom: 28px; }
+    .app-head .title {
+      display: flex; align-items: center; gap: 12px;
+      font-size: 1.7rem; font-weight: 700; letter-spacing: -0.01em;
+    }
+    .app-head .logo {
+      width: 44px; height: 44px; border-radius: 13px; flex: none;
+      display: grid; place-items: center; font-size: 1.3rem;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      box-shadow: 0 8px 18px -6px rgba(91, 94, 240, 0.6);
+    }
+    .app-head .subtitle { color: var(--muted); font-size: 0.95rem; margin: 6px 0 0 56px; }
+
+    /* ---- ダッシュボード ---- */
+    .dashboard {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 30px;
+    }
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+      display: flex; align-items: center; gap: 16px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .stat:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+    .stat .icon {
+      width: 46px; height: 46px; border-radius: 13px; flex: none;
+      display: grid; place-items: center; font-size: 1.25rem;
+    }
+    .stat.memo .icon { background: var(--primary-soft); }
+    .stat.task .icon { background: #e6f9f2; }
+    .stat.pending .icon { background: var(--warn-bg); }
+    .stat .num { font-size: 1.9rem; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; }
+    .stat .label { font-size: 0.82rem; color: var(--muted); }
+
+    /* ---- レイアウト ---- */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+    .col { display: flex; flex-direction: column; gap: 22px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+    .card h2 {
+      font-size: 1.05rem; font-weight: 700; margin: 0 0 16px;
+      display: flex; align-items: center; gap: 9px;
+    }
+    .card h2 .count {
+      margin-left: auto; font-size: 0.75rem; font-weight: 600;
+      color: var(--muted); background: #f1f3f9;
+      padding: 2px 10px; border-radius: 999px;
+    }
+
+    /* ---- フォーム ---- */
+    label.field { display: block; font-size: 0.8rem; color: var(--muted); margin: 0 0 6px; font-weight: 600; }
+    input[type="text"], textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.95rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #fbfcfe;
+      margin-bottom: 14px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+    input[type="text"]::placeholder, textarea::placeholder { color: #b4b9c9; }
+    input[type="text"]:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(91, 94, 240, 0.12);
+    }
+    textarea { resize: vertical; min-height: 84px; }
+
+    button {
+      cursor: pointer; border: none;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem; font-weight: 600;
+      padding: 11px 18px;
+      font-family: inherit;
+      transition: background 0.15s ease, transform 0.1s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+    }
+    button:active { transform: translateY(1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff; width: 100%;
+      box-shadow: 0 8px 18px -8px rgba(91, 94, 240, 0.7);
+    }
+    .btn-primary:hover { opacity: 0.93; }
+    .btn-sm { padding: 6px 12px; font-size: 0.78rem; border-radius: 9px; }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); }
+    .btn-danger:hover { background: #fbdbe0; }
+    .btn-done { background: var(--success); color: #fff; }
+    .btn-done:hover { opacity: 0.92; }
+    .btn-ghost { background: #eef0f6; color: var(--muted); }
+    .btn-ghost:hover { background: #e4e7f0; }
+
+    /* ---- 一覧 ---- */
+    ul.list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
+    .item {
+      position: relative;
+      background: #fbfcff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      transition: box-shadow 0.15s ease, transform 0.12s ease, border-color 0.15s ease;
+    }
+    .item::before {
+      content: ""; position: absolute; left: 0; top: 12px; bottom: 12px;
+      width: 4px; border-radius: 999px; background: var(--primary);
+    }
+    .item:hover { box-shadow: var(--shadow-sm); transform: translateY(-1px); }
+    .memo-title { font-weight: 700; font-size: 0.98rem; }
+    .memo-content { white-space: pre-wrap; margin-top: 4px; color: #434a5e; font-size: 0.92rem; }
+
+    .meta {
+      font-size: 0.74rem; color: var(--muted);
+      margin-top: 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .meta .spacer { flex: 1; }
+
+    .task-row { display: flex; align-items: center; gap: 12px; }
+    .task-text { flex: 1; font-size: 0.95rem; }
+    .task-done { background: var(--success-soft); border-color: #cdeede; }
+    .task-done::before { background: var(--success); }
+    .task-done .task-text { text-decoration: line-through; color: var(--muted); }
+
+    .badge {
+      font-size: 0.7rem; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+      background: var(--warn-bg); color: var(--warn-fg); flex: none;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .badge.done { background: var(--success-soft); color: #0b7a56; }
+
+    .empty {
+      color: var(--muted); font-size: 0.9rem;
+      text-align: center; padding: 26px 0;
+      border: 1.5px dashed var(--border); border-radius: var(--radius-sm);
+      background: #fafbfe;
+    }
+    .actions { display: flex; gap: 6px; }
+
+    /* ---- 最新の振り返り（ダッシュボード） ---- */
+    .latest-review {
+      margin-bottom: 30px;
+      background: linear-gradient(135deg, #5b5ef0, #7c4dff);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      color: #fff;
+      box-shadow: 0 14px 30px -14px rgba(91, 94, 240, 0.7);
+    }
+    .latest-review .lr-head {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 0.82rem; font-weight: 600; opacity: 0.92; margin-bottom: 8px;
+    }
+    .latest-review .lr-week {
+      margin-left: auto; font-size: 0.75rem; font-weight: 600;
+      background: rgba(255, 255, 255, 0.2); padding: 3px 12px; border-radius: 999px;
+    }
+    .latest-review .lr-comment { font-size: 1.02rem; line-height: 1.6; white-space: pre-wrap; }
+    .latest-review .lr-empty { opacity: 0.85; font-size: 0.95rem; }
+
+    /* 週選択 input */
+    input[type="week"] {
+      width: 100%; padding: 12px 14px;
+      border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+      font-size: 0.95rem; font-family: inherit; color: var(--text);
+      background: #fbfcfe; margin-bottom: 14px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+    input[type="week"]:focus {
+      outline: none; border-color: var(--primary); background: #fff;
+      box-shadow: 0 0 0 4px rgba(91, 94, 240, 0.12);
+    }
+    .review-week-label { font-weight: 700; font-size: 0.95rem; }
+
+    /* ---- レスポンシブ ---- */
+    @media (max-width: 760px) {
+      .dashboard { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: 1fr; }
+      .container { padding: 28px 16px 64px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="app-head">
+      <div class="title">
+        <span class="logo">🗒️</span>
+        <span>自分専用の秘書アプリ</span>
+      </div>
+      <p class="subtitle">メモとタスクを、ひとつの画面で。</p>
+    </header>
+
+    <!-- ダッシュボード -->
+    <section class="dashboard">
+      <div class="stat memo">
+        <div class="icon">📝</div>
+        <div>
+          <div class="num" id="stat-memo">0</div>
+          <div class="label">メモ件数</div>
+        </div>
+      </div>
+      <div class="stat task">
+        <div class="icon">✅</div>
+        <div>
+          <div class="num" id="stat-task">0</div>
+          <div class="label">タスク件数</div>
+        </div>
+      </div>
+      <div class="stat pending">
+        <div class="icon">⏳</div>
+        <div>
+          <div class="num" id="stat-pending">0</div>
+          <div class="label">未完了タスク</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 最新の振り返り -->
+    <section class="latest-review" id="latest-review">
+      <div class="lr-head">
+        <span>🔮 最新の振り返り</span>
+        <span class="lr-week" id="lr-week" style="display:none"></span>
+      </div>
+      <div class="lr-comment" id="lr-comment"></div>
+    </section>
+
+    <div class="grid">
+      <!-- メモ列 -->
+      <div class="col">
+        <section class="card">
+          <h2>📝 メモを追加</h2>
+          <label class="field" for="memo-title">タイトル</label>
+          <input type="text" id="memo-title" placeholder="例: 打ち合わせメモ" />
+          <label class="field" for="memo-content">本文</label>
+          <textarea id="memo-content" placeholder="内容を入力…"></textarea>
+          <button class="btn-primary" onclick="addMemo()">メモを追加</button>
+        </section>
+
+        <section class="card">
+          <h2>メモ一覧 <span class="count" id="memo-count">0</span></h2>
+          <ul class="list" id="memo-list"></ul>
+        </section>
+      </div>
+
+      <!-- タスク列 -->
+      <div class="col">
+        <section class="card">
+          <h2>✅ タスクを追加</h2>
+          <label class="field" for="task-text">やること</label>
+          <input type="text" id="task-text" placeholder="例: 資料を作成する"
+                 onkeydown="if(event.key==='Enter')addTask()" />
+          <button class="btn-primary" onclick="addTask()">タスクを追加</button>
+        </section>
+
+        <section class="card">
+          <h2>タスク一覧 <span class="count" id="task-count">0</span></h2>
+          <ul class="list" id="task-list"></ul>
+        </section>
+      </div>
+    </div>
+
+    <!-- 週次の振り返り -->
+    <div class="grid" style="margin-top: 22px;">
+      <section class="card">
+        <h2>🔮 週次の振り返りを記録</h2>
+        <label class="field" for="review-week">対象の週</label>
+        <input type="week" id="review-week" />
+        <label class="field" for="review-comment">振り返りコメント</label>
+        <textarea id="review-comment" placeholder="今週うまくいったこと・改善したいこと…"></textarea>
+        <button class="btn-primary" onclick="addReview()">振り返りを記録</button>
+        <p style="font-size:0.76rem;color:var(--muted);margin:10px 0 0;">
+          同じ週に記録すると内容が上書きされます。
+        </p>
+      </section>
+
+      <section class="card">
+        <h2>振り返り一覧 <span class="count" id="review-count">0</span></h2>
+        <ul class="list" id="review-list"></ul>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    // 日時を見やすく整形
+    function fmt(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      const p = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}/${p(d.getMonth() + 1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
+
+    // HTMLエスケープ
+    function esc(s) {
+      return (s || '').replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    // ISO週キー(例: 2026-W43)を「2026年 第43週 (10/20〜10/26)」に変換
+    function weekLabel(weekStr) {
+      const m = /^(\d{4})-W(\d{2})$/.exec(weekStr || '');
+      if (!m) return weekStr || '';
+      const year = Number(m[1]);
+      const week = Number(m[2]);
+      // ISO週: 1月4日は必ず第1週に含まれる
+      const jan4 = new Date(year, 0, 4);
+      const dow = (jan4.getDay() + 6) % 7; // 月曜=0
+      const week1Monday = new Date(jan4);
+      week1Monday.setDate(jan4.getDate() - dow);
+      const monday = new Date(week1Monday);
+      monday.setDate(week1Monday.getDate() + (week - 1) * 7);
+      const sunday = new Date(monday);
+      sunday.setDate(monday.getDate() + 6);
+      const md = (d) => `${d.getMonth() + 1}/${d.getDate()}`;
+      return `${year}年 第${week}週 (${md(monday)}〜${md(sunday)})`;
+    }
+
+    // 今日が属するISO週キーを返す
+    function currentWeek() {
+      const d = new Date();
+      const target = new Date(d);
+      const dayNr = (d.getDay() + 6) % 7; // 月曜=0
+      target.setDate(d.getDate() - dayNr + 3); // その週の木曜
+      const firstThursday = new Date(target.getFullYear(), 0, 4);
+      const diff = target - firstThursday;
+      const week = 1 + Math.round(diff / (7 * 24 * 3600 * 1000));
+      return `${target.getFullYear()}-W${String(week).padStart(2, '0')}`;
+    }
+
+    let lastReviews = [];
+
+    // データを取得して画面を描画
+    async function refresh() {
+      const res = await fetch('/api/data');
+      const data = await res.json();
+      lastReviews = data.reviews;
+
+      // ダッシュボード
+      document.getElementById('stat-memo').textContent = data.stats.memoCount;
+      document.getElementById('stat-task').textContent = data.stats.taskCount;
+      document.getElementById('stat-pending').textContent = data.stats.pendingTaskCount;
+      document.getElementById('memo-count').textContent = data.stats.memoCount;
+      document.getElementById('task-count').textContent = data.stats.taskCount;
+      document.getElementById('review-count').textContent = data.stats.reviewCount;
+
+      // 最新の振り返り（ダッシュボード）
+      const lrWeek = document.getElementById('lr-week');
+      const lrComment = document.getElementById('lr-comment');
+      const latest = data.stats.latestReview;
+      if (latest) {
+        lrWeek.style.display = '';
+        lrWeek.textContent = weekLabel(latest.week);
+        lrComment.className = 'lr-comment';
+        lrComment.textContent = latest.comment;
+      } else {
+        lrWeek.style.display = 'none';
+        lrComment.className = 'lr-empty';
+        lrComment.textContent = 'まだ振り返りがありません。今週の振り返りを記録してみましょう。';
+      }
+
+      // 振り返り一覧
+      const reviewList = document.getElementById('review-list');
+      if (data.reviews.length === 0) {
+        reviewList.innerHTML = '<li class="empty">振り返りはまだありません</li>';
+      } else {
+        reviewList.innerHTML = data.reviews.map((r) => `
+          <li class="item">
+            <div class="review-week-label">${esc(weekLabel(r.week))}</div>
+            <div class="memo-content">${esc(r.comment)}</div>
+            <div class="meta">
+              <span>🕒 ${fmt(r.updatedAt || r.createdAt)} 記録</span>
+              <span class="spacer"></span>
+              <button class="btn-sm btn-ghost" onclick="editReview('${r.week}')">編集</button>
+              <button class="btn-sm btn-danger" onclick="delReview(${r.id})">削除</button>
+            </div>
+          </li>`).join('');
+      }
+
+      // メモ一覧
+      const memoList = document.getElementById('memo-list');
+      if (data.memos.length === 0) {
+        memoList.innerHTML = '<li class="empty">メモはまだありません</li>';
+      } else {
+        memoList.innerHTML = data.memos.map((m) => `
+          <li class="item">
+            <div class="memo-title">${esc(m.title) || '(無題)'}</div>
+            ${m.content ? `<div class="memo-content">${esc(m.content)}</div>` : ''}
+            <div class="meta">
+              <span>🕒 ${fmt(m.createdAt)}</span>
+              <span class="spacer"></span>
+              <button class="btn-sm btn-danger" onclick="delMemo(${m.id})">削除</button>
+            </div>
+          </li>`).join('');
+      }
+
+      // タスク一覧
+      const taskList = document.getElementById('task-list');
+      if (data.tasks.length === 0) {
+        taskList.innerHTML = '<li class="empty">タスクはまだありません</li>';
+      } else {
+        taskList.innerHTML = data.tasks.map((t) => `
+          <li class="item ${t.done ? 'task-done' : ''}">
+            <div class="task-row">
+              <span class="badge ${t.done ? 'done' : ''}">${t.done ? '✓ 完了' : '未完了'}</span>
+              <span class="task-text">${esc(t.text)}</span>
+              <div class="actions">
+                <button class="btn-sm ${t.done ? 'btn-ghost' : 'btn-done'}" onclick="toggleTask(${t.id})">
+                  ${t.done ? '戻す' : '完了'}
+                </button>
+                <button class="btn-sm btn-danger" onclick="delTask(${t.id})">削除</button>
+              </div>
+            </div>
+            <div class="meta">
+              <span>🕒 ${fmt(t.createdAt)}</span>
+              ${t.done && t.completedAt ? `<span>· ✅ ${fmt(t.completedAt)}</span>` : ''}
+            </div>
+          </li>`).join('');
+      }
+    }
+
+    async function addMemo() {
+      const title = document.getElementById('memo-title').value;
+      const content = document.getElementById('memo-content').value;
+      const res = await fetch('/api/memos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, content }),
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        alert(err.error || '追加に失敗しました');
+        return;
+      }
+      document.getElementById('memo-title').value = '';
+      document.getElementById('memo-content').value = '';
+      refresh();
+    }
+
+    async function delMemo(id) {
+      if (!confirm('このメモを削除しますか？')) return;
+      await fetch('/api/memos/' + id, { method: 'DELETE' });
+      refresh();
+    }
+
+    async function addTask() {
+      const input = document.getElementById('task-text');
+      const text = input.value;
+      const res = await fetch('/api/tasks', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text }),
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        alert(err.error || '追加に失敗しました');
+        return;
+      }
+      input.value = '';
+      refresh();
+    }
+
+    async function toggleTask(id) {
+      await fetch('/api/tasks/' + id + '/toggle', { method: 'PATCH' });
+      refresh();
+    }
+
+    async function delTask(id) {
+      if (!confirm('このタスクを削除しますか？')) return;
+      await fetch('/api/tasks/' + id, { method: 'DELETE' });
+      refresh();
+    }
+
+    async function addReview() {
+      const week = document.getElementById('review-week').value;
+      const comment = document.getElementById('review-comment').value;
+      const res = await fetch('/api/reviews', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ week, comment }),
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        alert(err.error || '記録に失敗しました');
+        return;
+      }
+      document.getElementById('review-comment').value = '';
+      refresh();
+    }
+
+    // 既存の週を編集用にフォームへ読み込む
+    function editReview(week) {
+      const r = lastReviews.find((x) => x.week === week);
+      if (!r) return;
+      document.getElementById('review-week').value = r.week;
+      document.getElementById('review-comment').value = r.comment;
+      document.getElementById('review-comment').focus();
+      document.getElementById('review-week').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    async function delReview(id) {
+      if (!confirm('この振り返りを削除しますか？')) return;
+      await fetch('/api/reviews/' + id, { method: 'DELETE' });
+      refresh();
+    }
+
+    // 週選択の初期値を今週に設定
+    document.getElementById('review-week').value = currentWeek();
+
+    // 初回読み込み
+    refresh();
+  </script>
+</body>
+</html>
