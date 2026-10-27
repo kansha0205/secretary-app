@@ -99,6 +99,7 @@ const server = http.createServer(async (req, res) => {
         memoCount: data.memos.length,
         taskCount: data.tasks.length,
         pendingTaskCount: data.tasks.filter((t) => !t.done).length,
+        completedTaskCount: data.tasks.filter((t) => t.done).length,
         reviewCount: reviews.length,
         latestReview: reviews[0] || null,
       },

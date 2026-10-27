@@ -275,10 +275,10 @@
         </div>
       </div>
       <div class="stat pending">
-        <div class="icon">⏳</div>
+        <div class="icon">🏁</div>
         <div>
           <div class="num" id="stat-pending">0</div>
-          <div class="label">未完了タスク</div>
+          <div class="label">完了タスク件数</div>
         </div>
       </div>
     </section>
@@ -406,7 +406,7 @@
       // ダッシュボード
       document.getElementById('stat-memo').textContent = data.stats.memoCount;
       document.getElementById('stat-task').textContent = data.stats.taskCount;
-      document.getElementById('stat-pending').textContent = data.stats.pendingTaskCount;
+      document.getElementById('stat-pending').textContent = data.stats.completedTaskCount;
       document.getElementById('memo-count').textContent = data.stats.memoCount;
       document.getElementById('task-count').textContent = data.stats.taskCount;
       document.getElementById('review-count').textContent = data.stats.reviewCount;
