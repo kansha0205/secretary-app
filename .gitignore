@@ -7,3 +7,6 @@ data.json
 
 # 依存パッケージ（将来追加した場合用）
 node_modules/
+
+# Cloudflare Wrangler のローカル状態
+.wrangler/
