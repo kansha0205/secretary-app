@@ -65,7 +65,7 @@
     /* ---- ダッシュボード ---- */
     .dashboard {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
       gap: 16px;
       margin-bottom: 30px;
     }
@@ -85,6 +85,7 @@
     }
     .stat.memo .icon { background: var(--primary-soft); }
     .stat.task .icon { background: #e6f9f2; }
+    .stat.completed .icon { background: #e7f8f1; }
     .stat.pending .icon { background: var(--warn-bg); }
     .stat .num { font-size: 1.9rem; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; }
     .stat .label { font-size: 0.82rem; color: var(--muted); }
@@ -242,7 +243,7 @@
 
     /* ---- レスポンシブ ---- */
     @media (max-width: 760px) {
-      .dashboard { grid-template-columns: 1fr; }
+      .dashboard { grid-template-columns: repeat(2, 1fr); }
       .grid { grid-template-columns: 1fr; }
       .container { padding: 28px 16px 64px; }
     }
@@ -274,11 +275,18 @@
           <div class="label">タスク件数</div>
         </div>
       </div>
-      <div class="stat pending">
+      <div class="stat completed">
         <div class="icon">🏁</div>
         <div>
-          <div class="num" id="stat-pending">0</div>
+          <div class="num" id="stat-completed">0</div>
           <div class="label">完了タスク件数</div>
+        </div>
+      </div>
+      <div class="stat pending">
+        <div class="icon">⏳</div>
+        <div>
+          <div class="num" id="stat-pending">0</div>
+          <div class="label">未完了タスク件数</div>
         </div>
       </div>
     </section>
@@ -406,7 +414,8 @@
       // ダッシュボード
       document.getElementById('stat-memo').textContent = data.stats.memoCount;
       document.getElementById('stat-task').textContent = data.stats.taskCount;
-      document.getElementById('stat-pending').textContent = data.stats.completedTaskCount;
+      document.getElementById('stat-completed').textContent = data.stats.completedTaskCount;
+      document.getElementById('stat-pending').textContent = data.stats.pendingTaskCount;
       document.getElementById('memo-count').textContent = data.stats.memoCount;
       document.getElementById('task-count').textContent = data.stats.taskCount;
       document.getElementById('review-count').textContent = data.stats.reviewCount;
